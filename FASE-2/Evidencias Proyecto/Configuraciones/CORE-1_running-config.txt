@@ -1,0 +1,201 @@
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname CORE-1
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username admin privilege 15 secret 5 $1$mERr$zxLw4bCGR2m6DxWvOogRK0
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+ip domain-name linea9.cl
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ description ENLACE-ENTEL
+ ip address 10.9.10.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1
+ description ENLACE-MOVISTAR
+ ip address 10.9.30.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/2
+ description ENLACE-CLARO
+ ip address 10.9.20.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1/0
+ description PUERTO-L2-WOM
+ switchport access vlan 41
+ switchport mode access
+!
+interface GigabitEthernet0/1/1
+ description CORE1-CORE2 DESACTIVADO (HSRP via SW-DIS)
+ switchport trunk allowed vlan 10,20,30,40,50
+ switchport mode trunk
+!
+interface GigabitEthernet0/1/2
+ description TRUNK-CORE2-Y-SWDIS
+ switchport trunk allowed vlan 10,20,30,40,50
+ switchport mode trunk
+!
+interface GigabitEthernet0/1/3
+ description TRUNK-CORE2-Y-SWDIS
+ switchport trunk allowed vlan 10,20,30,40,50
+ switchport mode trunk
+!
+interface Vlan10
+ mac-address 0003.e440.4c01
+ ip address 10.9.10.252 255.255.255.128
+ ip access-group ACL-ENTEL in
+ standby 10 ip 10.9.10.254
+ standby 10 priority 105
+ standby 10 preempt
+ standby 10 track GigabitEthernet0/0/0
+!
+interface Vlan20
+ mac-address 0003.e440.4c02
+ ip address 10.9.20.252 255.255.255.128
+ ip access-group ACL-CLARO in
+ standby 20 ip 10.9.20.254
+ standby 20 priority 105
+ standby 20 preempt
+ standby 20 track GigabitEthernet0/0/2
+!
+interface Vlan30
+ mac-address 0003.e440.4c03
+ ip address 10.9.30.252 255.255.255.128
+ ip access-group ACL-MOVISTAR in
+ standby 30 ip 10.9.30.254
+ standby 30 priority 105
+ standby 30 preempt
+ standby 30 track GigabitEthernet0/0/1
+!
+interface Vlan40
+ mac-address 0003.e440.4c04
+ ip address 10.9.40.252 255.255.255.128
+ ip access-group ACL-WOM in
+ standby 40 ip 10.9.40.254
+ standby 40 priority 105
+ standby 40 preempt
+!
+interface Vlan41
+ description ENLACE-WOM
+ mac-address 0003.e440.4c05
+ ip address 10.9.40.2 255.255.255.252
+!
+interface Vlan50
+ mac-address 0003.e440.4c06
+ ip address 10.9.50.1 255.255.255.0
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface Vlan50
+ network 10.9.10.128 0.0.0.127 area 0
+ network 10.9.20.128 0.0.0.127 area 0
+ network 10.9.30.128 0.0.0.127 area 0
+ network 10.9.40.128 0.0.0.127 area 0
+ network 10.9.50.0 0.0.0.255 area 0
+!
+router bgp 65000
+ bgp router-id 1.1.1.1
+ bgp log-neighbor-changes
+ no synchronization
+ neighbor 10.9.10.1 remote-as 65010
+ neighbor 10.9.20.1 remote-as 65020
+ neighbor 10.9.30.1 remote-as 65030
+ neighbor 10.9.40.1 remote-as 65040
+ network 10.9.10.128 mask 255.255.255.128
+ network 10.9.20.128 mask 255.255.255.128
+ network 10.9.30.128 mask 255.255.255.128
+ network 10.9.40.128 mask 255.255.255.128
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.9.50.2 250
+!
+ip flow-export version 9
+!
+!
+ip access-list extended ACL-ENTEL
+ deny ip 10.9.10.128 0.0.0.127 10.9.20.0 0.0.0.255
+ deny ip 10.9.10.128 0.0.0.127 10.9.30.0 0.0.0.255
+ deny ip 10.9.10.128 0.0.0.127 10.9.40.0 0.0.0.255
+ deny ip 10.9.10.128 0.0.0.127 10.9.50.0 0.0.0.255
+ permit ip 10.9.10.128 0.0.0.127 any
+ deny ip any any
+ip access-list extended ACL-CLARO
+ deny ip 10.9.20.128 0.0.0.127 10.9.10.0 0.0.0.255
+ deny ip 10.9.20.128 0.0.0.127 10.9.30.0 0.0.0.255
+ deny ip 10.9.20.128 0.0.0.127 10.9.40.0 0.0.0.255
+ deny ip 10.9.20.128 0.0.0.127 10.9.50.0 0.0.0.255
+ permit ip 10.9.20.128 0.0.0.127 any
+ deny ip any any
+ip access-list extended ACL-MOVISTAR
+ deny ip 10.9.30.128 0.0.0.127 10.9.10.0 0.0.0.255
+ deny ip 10.9.30.128 0.0.0.127 10.9.20.0 0.0.0.255
+ deny ip 10.9.30.128 0.0.0.127 10.9.40.0 0.0.0.255
+ deny ip 10.9.30.128 0.0.0.127 10.9.50.0 0.0.0.255
+ permit ip 10.9.30.128 0.0.0.127 any
+ deny ip any any
+ip access-list extended ACL-WOM
+ deny ip 10.9.40.128 0.0.0.127 10.9.10.0 0.0.0.255
+ deny ip 10.9.40.128 0.0.0.127 10.9.20.0 0.0.0.255
+ deny ip 10.9.40.128 0.0.0.127 10.9.30.0 0.0.0.255
+ deny ip 10.9.40.128 0.0.0.127 10.9.50.0 0.0.0.255
+ permit ip 10.9.40.128 0.0.0.127 any
+ deny ip any any
+access-list 99 permit 10.9.50.0 0.0.0.255
+!
+!
+!
+!
+snmp-server community CAPSTONE-RO RO
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ access-class 99 in
+ login local
+ transport input ssh
+!
+!
+!
+end

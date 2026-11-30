@@ -1,0 +1,9 @@
+! Equipos finales (sin CLI IOS): direccionamiento exportado del .pkt
+Equipo                    Modelo          IP/Mascara                        Gateway        DNS
+ENTEL_1                   SMARTPHONE-PT   10.9.10.130/255.255.255.128       10.9.10.254    8.8.8.8
+ENTEL_2                   SMARTPHONE-PT   10.9.10.131/255.255.255.128       10.9.10.254    8.8.8.8
+CLARO_1                   SMARTPHONE-PT   10.9.20.130/255.255.255.128       10.9.20.254    8.8.8.8
+MOVISTAR_1                SMARTPHONE-PT   10.9.30.130/255.255.255.128       10.9.30.254    8.8.8.8
+SERVIDOR GOOGLE 8.8.8.8   Server-PT       8.8.8.8/255.255.255.0             8.8.8.1        8.8.8.8
+ADMIN-GESTION             PC-PT           10.9.50.10/255.255.255.0          10.9.50.1      8.8.8.8
+WOM_1                     SMARTPHONE-PT   10.9.40.130/255.255.255.128       10.9.40.254    8.8.8.8
